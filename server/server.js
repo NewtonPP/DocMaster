@@ -57,9 +57,14 @@ app.post("/file/upload",isUploads, upload.single('pdf'), async (req, res) => {
         })
         await Worker_Queue.add('file', file_data)
 
+        return res.status(202).json({
+            message: "File queued for indexing",
+            filename: req.file.originalname
+        })
 
     } catch (error) {
         console.log(error)
+        return res.status(500).json({ message: "Failed to queue file" })
     }
 })
 

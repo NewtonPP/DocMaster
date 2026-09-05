@@ -1,1 +1,248 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Raw values live on :root / .dark so the theme can swap at runtime.
+   @theme inline maps them to Tailwind utilities (bg-surface, text-ink, ...).
+--------------------------------------------------------------------------- */
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-elevated: var(--c-elevated);
+  --color-sunken: var(--c-sunken);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+
+  --color-ink: var(--c-ink);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-ink-subtle: var(--c-ink-subtle);
+
+  --color-brand: var(--c-brand);
+  --color-brand-hover: var(--c-brand-hover);
+  --color-brand-soft: var(--c-brand-soft);
+  --color-brand-ink: var(--c-brand-ink);
+
+  --color-success: var(--c-success);
+  --color-success-soft: var(--c-success-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+
+  --shadow-soft: var(--s-soft);
+  --shadow-lift: var(--s-lift);
+  --shadow-pop: var(--s-pop);
+}
+
+:root {
+  color-scheme: light;
+
+  --c-canvas: #f5f6f8;
+  --c-surface: #ffffff;
+  --c-elevated: #ffffff;
+  --c-sunken: #f0f2f5;
+  --c-line: #e6e8ec;
+  --c-line-strong: #d3d7de;
+
+  --c-ink: #10131a;
+  --c-ink-muted: #5f6672;
+  --c-ink-subtle: #949aa6;
+
+  --c-brand: #0f766e;
+  --c-brand-hover: #115e59;
+  --c-brand-soft: #e3f2f0;
+  --c-brand-ink: #ffffff;
+
+  --c-success: #16a34a;
+  --c-success-soft: #e7f6ec;
+  --c-danger: #dc2626;
+  --c-danger-soft: #fdeced;
+
+  --s-soft: 0 1px 2px rgba(16, 19, 26, 0.05);
+  --s-lift: 0 1px 2px rgba(16, 19, 26, 0.04), 0 10px 26px -14px rgba(16, 19, 26, 0.22);
+  --s-pop: 0 2px 4px rgba(16, 19, 26, 0.04), 0 20px 48px -20px rgba(16, 19, 26, 0.3);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --c-canvas: #0a0c11;
+  --c-surface: #12151c;
+  --c-elevated: #171b24;
+  --c-sunken: #0f1219;
+  --c-line: #232833;
+  --c-line-strong: #333a48;
+
+  --c-ink: #e9ebf0;
+  --c-ink-muted: #99a1b0;
+  --c-ink-subtle: #6b7382;
+
+  --c-brand: #2dd4bf;
+  --c-brand-hover: #5eead4;
+  --c-brand-soft: #0e2a27;
+  --c-brand-ink: #04211e;
+
+  --c-success: #4ade80;
+  --c-success-soft: #0c2416;
+  --c-danger: #f87171;
+  --c-danger-soft: #2a1518;
+
+  --s-soft: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --s-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px -14px rgba(0, 0, 0, 0.75);
+  --s-pop: 0 2px 4px rgba(0, 0, 0, 0.4), 0 20px 48px -20px rgba(0, 0, 0, 0.85);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--c-canvas);
+    color: var(--c-ink);
+    font-family: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    font-variant-ligatures: contextual;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--c-brand) 22%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--c-brand) 55%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Utilities
+--------------------------------------------------------------------------- */
+@utility scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line-strong) transparent;
+
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--c-line-strong);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--c-ink-subtle);
+    background-clip: content-box;
+  }
+}
+
+/* Soft brand glow used behind the chat empty state. */
+@utility aurora {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    z-index: -1;
+    background:
+      radial-gradient(38% 42% at 50% 34%, color-mix(in srgb, var(--c-brand) 16%, transparent), transparent 72%),
+      radial-gradient(30% 34% at 72% 62%, color-mix(in srgb, #06b6d4 14%, transparent), transparent 70%);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Motion
+--------------------------------------------------------------------------- */
+@keyframes dm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dm-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes dm-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes dm-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(280%);
+  }
+}
+
+.animate-rise {
+  animation: dm-rise 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-fade {
+  animation: dm-fade 0.2s ease-out both;
+}
+.animate-slide-in {
+  animation: dm-slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-blink {
+  animation: dm-blink 1.2s ease-in-out infinite;
+}
+.animate-sweep {
+  animation: dm-sweep 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

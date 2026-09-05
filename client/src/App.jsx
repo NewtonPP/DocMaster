@@ -2,11 +2,7 @@ import React from 'react'
 import { ChatPage } from './pages/ChatPage'
 
 const App = () => {
-  return (
-    <div >
-      <ChatPage/>
-    </div>
-  )
+  return <ChatPage />
 }
 
 export default App
